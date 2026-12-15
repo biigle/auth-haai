@@ -156,7 +156,7 @@ class HaaiController extends Controller
      * @param \Laravel\Socialite\Contracts\User $user
      * @return string
      */
-    protected function getAffiliation($user)
+    protected function getAffiliation($user): string
     {
         $email = $user->email;
         if (!is_string($email) || !str_contains($email, '@')) {

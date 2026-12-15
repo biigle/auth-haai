@@ -50,7 +50,7 @@ class RegisterController extends BaseController
         try {
             $user = Socialite::driver('haai')->userFromToken($token);
         } catch (Exception $e) {
-            $request->session()->forget('haai-token');
+            $request->session()->forget(['haai-token', 'haai-affiliation']);
 
             return redirect()
                 ->back()
@@ -66,7 +66,7 @@ class RegisterController extends BaseController
         ]);
 
         if (HelmholtzId::where('id', $user->id)->exists()) {
-            $request->session()->forget('haai-token');
+            $request->session()->forget(['haai-token', 'haai-affiliation']);
 
             return redirect()
                 ->back()

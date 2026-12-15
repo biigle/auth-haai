@@ -24,7 +24,8 @@ class RegisterControllerTest extends TestCase
     {
         $this->withSession(['haai-token' => 'mytoken'])
             ->get('auth/haai/register')
-            ->assertSuccessful();
+            ->assertSuccessful()
+            ->assertSee('name="affiliation" value=""', false);
     }
 
     public function testShowRegistrationFormPrefillAffiliation()
