@@ -14,15 +14,67 @@ use Laravel\Socialite\Facades\Socialite;
 class HaaiController extends Controller
 {
     /**
+     * Maps email domains to Helmholtz centre names.
+     *
+     * @var array<string, string>
+     */
+    const HELMHOLTZ_DOMAINS = [
+        // AWI
+        'awi.de'                => 'AWI',
+        'awi-potsdam.de'        => 'AWI',
+        // CISPA
+        'cispa.de'              => 'CISPA',
+        'cispa.saarland'        => 'CISPA',
+        // DESY
+        'desy.de'               => 'DESY',
+        // DKFZ
+        'dkfz.de'               => 'DKFZ',
+        'dkfz-heidelberg.de'    => 'DKFZ',
+        // DLR
+        'dlr.de'                => 'DLR',
+        // DZNE
+        'dzne.de'               => 'DZNE',
+        // FZJ
+        'fz-juelich.de'         => 'FZJ',
+        'kfa-juelich.de'        => 'FZJ',
+        // GEOMAR
+        'geomar.de'             => 'GEOMAR',
+        // GFZ
+        'gfz.de'                => 'GFZ',
+        'gfz-potsdam.de'        => 'GFZ',
+        // GSI
+        'gsi.de'                => 'GSI',
+        // HZB
+        'helmholtz-berlin.de'   => 'HZB',
+        // HZDR
+        'hzdr.de'               => 'HZDR',
+        'fz-rossendorf.de'      => 'HZDR',
+        // Hereon (formerly HZG)
+        'hereon.de'             => 'Hereon',
+        'hzg.de'                => 'Hereon',
+        // HZI
+        'helmholtz-hzi.de'      => 'HZI',
+        // HMGU
+        'helmholtz-munich.de'   => 'HMGU',
+        'helmholtz-muenchen.de' => 'HMGU',
+        // KIT
+        'kit.edu'               => 'KIT',
+        'student.kit.edu'       => 'KIT',
+        'partner.kit.edu'       => 'KIT',
+        // MDC
+        'mdc-berlin.de'         => 'MDC',
+        // UFZ
+        'ufz.de'                => 'UFZ',
+    ];
+
+    /**
      * Redirect to the authentication provider
      *
      * @return mixed
      */
     public function redirect()
     {
-        return Socialite::driver('haai')
-            ->scopes(['eduperson_scoped_affiliation'])
-            ->redirect();
+        return Socialite::driver('haai')->redirect();
     }
 
     /**
@@ -99,24 +151,20 @@ class HaaiController extends Controller
     }
 
     /**
-     * Get the affiliation suggestion for the registration form from the
-     * eduPersonScopedAffiliation claim.
+     * Get the affiliation suggestion for the registration form from the email domain.
      *
      * @param \Laravel\Socialite\Contracts\User $user
      * @return string
      */
     protected function getAffiliation($user)
     {
-        $values = (array) ($user->getRaw()['eduperson_scoped_affiliation'] ?? []);
-
-        // Values look like "member@example.org". Only the scope (the organization
-        // domain) is meaningful as an affiliation.
-        foreach ($values as $value) {
-            if (is_string($value) && str_contains($value, '@')) {
-                return Str::afterLast($value, '@');
-            }
+        $email = $user->email;
+        if (!is_string($email) || !str_contains($email, '@')) {
+            return '';
         }
 
-        return '';
+        $domain = strtolower(Str::afterLast($email, '@'));
+
+        return self::HELMHOLTZ_DOMAINS[$domain] ?? '';
     }
 }
