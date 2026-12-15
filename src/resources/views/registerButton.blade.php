@@ -8,11 +8,11 @@
         display: flex;
         align-items: center;
         justify-content: center;
-    " href="{{ route('haai-redirect') }}" title="Sign in via Helmholtz AAI">
+    " href="{{ route('haai-redirect') }}" title="Sign up via Helmholtz AAI">
         <img src="{{ cachebust_asset('vendor/auth-haai/HIFIS_symbol_blue.svg') }}" style="
             margin-right: 10px;
             height: 60%;
         ">
-        <span style="font-family: 'Inter', sans-serif;">Sign in with Helmholtz ID</span>
+        <span style="font-family: 'Inter', sans-serif;">Sign up with Helmholtz ID</span>
     </a>
 </div>
