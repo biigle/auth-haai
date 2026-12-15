@@ -1,3 +1,18 @@
-<a style="display: block; text-align: center; margin-bottom:.5em;" href="{{ route('haai-redirect') }}" title="Sign up via Helmholtz AAI">
-    <img style="width: 216px" src="{{ cachebust_asset('vendor/auth-haai/helmholtz_id_logo_blue.svg') }}">
-</a>
+<div style="text-align: center; margin-bottom: .5em;">
+    <a style="
+        background: white;
+        color: #002864;
+        border-radius: 4px;
+        height: 40px;
+        padding: 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    " href="{{ route('haai-redirect') }}" title="Sign in via Helmholtz AAI">
+        <img src="{{ cachebust_asset('vendor/auth-haai/HIFIS_symbol_blue.svg') }}" style="
+            margin-right: 10px;
+            height: 60%;
+        ">
+        <span style="font-family: 'Inter', sans-serif;">Sign in with Helmholtz ID</span>
+    </a>
+</div>
