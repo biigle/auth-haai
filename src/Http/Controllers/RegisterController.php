@@ -25,7 +25,9 @@ class RegisterController extends BaseController
             return redirect()->route('register');
         }
 
-        return view('auth-haai::register');
+        return view('auth-haai::register', [
+            'affiliation' => session('haai-affiliation', ''),
+        ]);
     }
 
     /**
@@ -48,7 +50,7 @@ class RegisterController extends BaseController
         try {
             $user = Socialite::driver('haai')->userFromToken($token);
         } catch (Exception $e) {
-            $request->session()->forget('haai-token');
+            $request->session()->forget(['haai-token', 'haai-affiliation']);
 
             return redirect()
                 ->back()
@@ -64,7 +66,7 @@ class RegisterController extends BaseController
         ]);
 
         if (HelmholtzId::where('id', $user->id)->exists()) {
-            $request->session()->forget('haai-token');
+            $request->session()->forget(['haai-token', 'haai-affiliation']);
 
             return redirect()
                 ->back()
@@ -105,7 +107,7 @@ class RegisterController extends BaseController
             'user_id' => $user->id,
         ]);
 
-        $request->session()->forget('haai-token');
+        $request->session()->forget(['haai-token', 'haai-affiliation']);
 
         return parent::registered($request, $user);
     }

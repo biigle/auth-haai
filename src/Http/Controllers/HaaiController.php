@@ -8,10 +8,65 @@ use Biigle\Modules\AuthHaai\HelmholtzId;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class HaaiController extends Controller
 {
+    /**
+     * Maps email domains to Helmholtz centre names.
+     *
+     * @var array<string, string>
+     */
+    const HELMHOLTZ_DOMAINS = [
+        // AWI
+        'awi.de'                => 'AWI',
+        'awi-potsdam.de'        => 'AWI',
+        // CISPA
+        'cispa.de'              => 'CISPA',
+        'cispa.saarland'        => 'CISPA',
+        // DESY
+        'desy.de'               => 'DESY',
+        // DKFZ
+        'dkfz.de'               => 'DKFZ',
+        'dkfz-heidelberg.de'    => 'DKFZ',
+        // DLR
+        'dlr.de'                => 'DLR',
+        // DZNE
+        'dzne.de'               => 'DZNE',
+        // FZJ
+        'fz-juelich.de'         => 'FZJ',
+        'kfa-juelich.de'        => 'FZJ',
+        // GEOMAR
+        'geomar.de'             => 'GEOMAR',
+        // GFZ
+        'gfz.de'                => 'GFZ',
+        'gfz-potsdam.de'        => 'GFZ',
+        // GSI
+        'gsi.de'                => 'GSI',
+        // HZB
+        'helmholtz-berlin.de'   => 'HZB',
+        // HZDR
+        'hzdr.de'               => 'HZDR',
+        'fz-rossendorf.de'      => 'HZDR',
+        // Hereon (formerly HZG)
+        'hereon.de'             => 'Hereon',
+        'hzg.de'                => 'Hereon',
+        // HZI
+        'helmholtz-hzi.de'      => 'HZI',
+        // HMGU
+        'helmholtz-munich.de'   => 'HMGU',
+        'helmholtz-muenchen.de' => 'HMGU',
+        // KIT
+        'kit.edu'               => 'KIT',
+        'student.kit.edu'       => 'KIT',
+        'partner.kit.edu'       => 'KIT',
+        // MDC
+        'mdc-berlin.de'         => 'MDC',
+        // UFZ
+        'ufz.de'                => 'UFZ',
+    ];
+
     /**
      * Redirect to the authentication provider
      *
@@ -76,6 +131,7 @@ class HaaiController extends Controller
         // Case: A new user wants to register using Helmholtz AAI.
         if (config('biigle.user_registration')) {
             $request->session()->put('haai-token', $user->token);
+            $request->session()->put('haai-affiliation', $this->getAffiliation($user));
 
             return redirect()->route('haai-register-form');
         }
@@ -92,5 +148,23 @@ class HaaiController extends Controller
             ->route('login')
             ->withErrors(['haai-id' => 'The user does not exist and new registrations are disabled.']);
 
+    }
+
+    /**
+     * Get the affiliation suggestion for the registration form from the email domain.
+     *
+     * @param \Laravel\Socialite\Contracts\User $user
+     * @return string
+     */
+    protected function getAffiliation($user): string
+    {
+        $email = $user->email;
+        if (!is_string($email) || !str_contains($email, '@')) {
+            return '';
+        }
+
+        $domain = strtolower(Str::afterLast($email, '@'));
+
+        return self::HELMHOLTZ_DOMAINS[$domain] ?? '';
     }
 }

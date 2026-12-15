@@ -27,7 +27,45 @@ class HaaiControllerTest extends TestCase
 
         $this->get('auth/haai/callback')
             ->assertSessionHas('haai-token', 'mytoken')
+            ->assertSessionHas('haai-affiliation', '')
             ->assertRedirectToRoute('haai-register-form');
+    }
+
+    public function testCallbackNewUserAffiliation()
+    {
+        config(['biigle.user_registration' => true]);
+        $user = new SocialiteUser;
+        $user->setToken('mytoken');
+        $user->map(['email' => 'joe@GEOMAR.de']);
+        Socialite::shouldReceive('driver->user')->andReturn($user);
+
+        $this->get('auth/haai/callback')
+            ->assertSessionHas('haai-affiliation', 'GEOMAR')
+            ->assertRedirectToRoute('haai-register-form');
+    }
+
+    public function testCallbackNewUserAffiliationSubdomain()
+    {
+        config(['biigle.user_registration' => true]);
+        $user = new SocialiteUser;
+        $user->setToken('mytoken');
+        $user->map(['email' => 'joe@student.kit.edu']);
+        Socialite::shouldReceive('driver->user')->andReturn($user);
+
+        $this->get('auth/haai/callback')
+            ->assertSessionHas('haai-affiliation', 'KIT');
+    }
+
+    public function testCallbackNewUserAffiliationUnknown()
+    {
+        config(['biigle.user_registration' => true]);
+        $user = new SocialiteUser;
+        $user->setToken('mytoken');
+        $user->map(['email' => 'joe@example.org']);
+        Socialite::shouldReceive('driver->user')->andReturn($user);
+
+        $this->get('auth/haai/callback')
+            ->assertSessionHas('haai-affiliation', '');
     }
 
     public function testCallbackNewUserRegistrationDisabled()
