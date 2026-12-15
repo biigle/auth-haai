@@ -15,7 +15,8 @@ class HaaiControllerTest extends TestCase
     public function testRedirect()
     {
         $this->get('auth/haai/redirect')
-            ->assertRedirectContains('https://login.helmholtz.de');
+            ->assertRedirectContains('https://login.helmholtz.de')
+            ->assertRedirectContains('eduperson_scoped_affiliation');
     }
 
     public function testCallbackNewUser()
@@ -27,7 +28,39 @@ class HaaiControllerTest extends TestCase
 
         $this->get('auth/haai/callback')
             ->assertSessionHas('haai-token', 'mytoken')
+            ->assertSessionHas('haai-affiliation', '')
             ->assertRedirectToRoute('haai-register-form');
+    }
+
+    public function testCallbackNewUserAffiliation()
+    {
+        config(['biigle.user_registration' => true]);
+        $user = new SocialiteUser;
+        $user->setToken('mytoken');
+        $user->setRaw([
+            'eduperson_scoped_affiliation' => [
+                'invalid',
+                'member@example.org',
+                'affiliate@other.org',
+            ],
+        ]);
+        Socialite::shouldReceive('driver->user')->andReturn($user);
+
+        $this->get('auth/haai/callback')
+            ->assertSessionHas('haai-affiliation', 'example.org')
+            ->assertRedirectToRoute('haai-register-form');
+    }
+
+    public function testCallbackNewUserAffiliationString()
+    {
+        config(['biigle.user_registration' => true]);
+        $user = new SocialiteUser;
+        $user->setToken('mytoken');
+        $user->setRaw(['eduperson_scoped_affiliation' => 'member@example.org']);
+        Socialite::shouldReceive('driver->user')->andReturn($user);
+
+        $this->get('auth/haai/callback')
+            ->assertSessionHas('haai-affiliation', 'example.org');
     }
 
     public function testCallbackNewUserRegistrationDisabled()

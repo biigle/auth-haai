@@ -8,6 +8,7 @@ use Biigle\Modules\AuthHaai\HelmholtzId;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class HaaiController extends Controller
@@ -19,7 +20,9 @@ class HaaiController extends Controller
      */
     public function redirect()
     {
-        return Socialite::driver('haai')->redirect();
+        return Socialite::driver('haai')
+            ->scopes(['eduperson_scoped_affiliation'])
+            ->redirect();
     }
 
     /**
@@ -76,6 +79,7 @@ class HaaiController extends Controller
         // Case: A new user wants to register using Helmholtz AAI.
         if (config('biigle.user_registration')) {
             $request->session()->put('haai-token', $user->token);
+            $request->session()->put('haai-affiliation', $this->getAffiliation($user));
 
             return redirect()->route('haai-register-form');
         }
@@ -92,5 +96,27 @@ class HaaiController extends Controller
             ->route('login')
             ->withErrors(['haai-id' => 'The user does not exist and new registrations are disabled.']);
 
+    }
+
+    /**
+     * Get the affiliation suggestion for the registration form from the
+     * eduPersonScopedAffiliation claim.
+     *
+     * @param \Laravel\Socialite\Contracts\User $user
+     * @return string
+     */
+    protected function getAffiliation($user)
+    {
+        $values = (array) ($user->getRaw()['eduperson_scoped_affiliation'] ?? []);
+
+        // Values look like "member@example.org". Only the scope (the organization
+        // domain) is meaningful as an affiliation.
+        foreach ($values as $value) {
+            if (is_string($value) && str_contains($value, '@')) {
+                return Str::afterLast($value, '@');
+            }
+        }
+
+        return '';
     }
 }
